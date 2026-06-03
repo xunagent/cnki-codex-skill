@@ -6,7 +6,7 @@ Driver: navigate to the paper `href` (from a search result; contains `kcms2/arti
 () => {
   const c=document.querySelector('#tcaptcha_transform_dy'); if(c&&c.getBoundingClientRect().top>=0) return {error:'captcha'};
   const brief=document.querySelector('.brief'); if(!brief) return {error:'Paper detail section (.brief) not found'};
-  const title=brief.querySelector('h1')?.innerText?.trim()?.replace(/\s*附视频\s*$/,'')?.replace(/\s*网络首发\s*$/,'');
+  const title=brief.querySelector('h1')?.innerText?.trim()?.replace(/\s*附视频\s*$/,'')?.replace(/\s*网络首发\s*$/,'')||'';
   const authorH3s=brief.querySelectorAll('h3.author'); const authors=[];
   if(authorH3s[0]) authorH3s[0].querySelectorAll('a').forEach(a=>{ const name=a.innerText?.replace(/\d+$/,'').trim(); const m=a.innerText?.match(/(\d+)$/); authors.push({name, affiliationNum:m?m[1]:''}); });
   const affiliations=[]; if(authorH3s.length>1) authorH3s[1].querySelectorAll('a').forEach(a=>affiliations.push(a.innerText?.trim()));

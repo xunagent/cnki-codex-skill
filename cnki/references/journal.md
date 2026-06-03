@@ -11,7 +11,7 @@ async () => {
   const cap=document.querySelector('#tcaptcha_transform_dy'); if(cap&&cap.getBoundingClientRect().top>=0) return {error:'captcha'};
   const select=document.querySelector('select');
   if(select){ if(/^\d{4}-\d{3}[\dXx]$/.test(query)) select.value='ISSN'; else if(/^\d{2}-\d{4}/.test(query)) select.value='CN'; select.dispatchEvent(new Event('change',{bubbles:true})); }
-  const input=document.querySelector('input[placeholder*="检索词"]'); if(input) input.value=query;
+  const input=document.querySelector('input[placeholder*="检索词"]'); if(input){ input.value=query; input.dispatchEvent(new Event('input',{bubbles:true})); }
   document.querySelector('input.researchbtn')?.click();
   await new Promise((r,j)=>{let n=0; const c=()=>{ if(document.body.innerText.includes('条结果')) r(); else if(++n>30) j('timeout'); else setTimeout(c,500);}; c();});
   const tabs=document.querySelectorAll('li a'); for(const a of tabs){ if(a.innerText.trim()==='期刊'){a.click(); break;} }

@@ -40,7 +40,7 @@ Shared CSS selectors and the export API are in `references/selectors.md` — rea
 
 ## Tabs
 
-Journal detail pages open in a new tab: use the chrome plugin's `browser.user.openTabs()` / `claimTab(tab)` to switch, and `browser.tabs.finalize({ keep })` before ending the turn. Omit search/intermediate tabs from `keep`.
+Journal detail pages open in a new tab: use the chrome plugin's `browser.user.openTabs()` / `claimTab(tab)` to switch, and `browser.tabs.finalize({ keep })` before ending the turn (verify these exact API names against the chrome plugin's own SKILL.md). Omit search/intermediate tabs from `keep`.
 
 ## Language
 

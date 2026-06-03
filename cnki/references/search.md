@@ -10,6 +10,7 @@ async () => {
   await new Promise((r, j) => { let n=0; const c=()=>{ if(document.querySelector('input.search-input')) r(); else if(++n>30) j('timeout'); else setTimeout(c,500);}; c(); });
   let cap = document.querySelector('#tcaptcha_transform_dy'); if (cap && cap.getBoundingClientRect().top>=0) return { error:'captcha' };
   const input = document.querySelector('input.search-input');
+  if (!input) return { error: 'search_input_not_found' };
   input.value = query; input.dispatchEvent(new Event('input',{bubbles:true}));
   document.querySelector('input.search-btn')?.click();
   await new Promise((r, j) => { let n=0; const c=()=>{ if(document.body.innerText.includes('条结果')) r(); else if(++n>30) j('timeout'); else setTimeout(c,500);}; c(); });
@@ -37,7 +38,7 @@ To open a paper, navigate to its `href` (do not click — clicking opens a new t
 ```javascript
 async () => {
   let cap=document.querySelector('#tcaptcha_transform_dy'); if(cap&&cap.getBoundingClientRect().top>=0) return {error:'captcha'};
-  const action="ACTION"; const pageLinks=document.querySelectorAll('.pages a'); const prev=document.querySelector('.countPageMark')?.innerText;
+  const action="ACTION"; const pageLinks=document.querySelectorAll('.pages a'); const prev=document.querySelector('.countPageMark')?.innerText||'__none__';
   if(action==='next'){const x=Array.from(pageLinks).find(a=>a.innerText.trim()==='下一页'); if(!x) return {error:'no_next_page'}; x.click();}
   else if(action==='previous'){const x=Array.from(pageLinks).find(a=>a.innerText.trim()==='上一页'); if(!x) return {error:'no_previous_page'}; x.click();}
   else {const num=action.replace(/\D/g,''); const x=Array.from(pageLinks).find(a=>a.innerText.trim()===num); if(!x) return {error:'page_not_found', available:Array.from(pageLinks).map(a=>a.innerText.trim())}; x.click();}
