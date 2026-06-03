@@ -23,4 +23,4 @@ cp -r cnki ~/.codex/skills/cnki
 重启 Codex 后，自然语言触发即可，例如："在知网搜深度学习的论文""《计算机学报》是核心期刊吗"。
 
 ## 更新（可选）
-更新逻辑不写进技能本体。如需自动同步，用 Codex 的 SessionStart hook 调你的安装器/同步命令；手动更新就重新 `cp -r`。详见《Skill 101：可以自动更新的 Skill》的分层原则（CLI 装、Hook 定时机、SKILL.md 只描述能力）。
+更新逻辑不写进技能本体。如需自动同步，用 Codex 的 SessionStart hook 调你的安装器/同步命令；手动更新就重新 `cp -r`。分层原则：CLI 负责安装、Hook 负责更新时机、SKILL.md 只描述能力。

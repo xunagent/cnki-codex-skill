@@ -3,11 +3,10 @@
 - **日期**: 2026-06-04
 - **状态**: 已批准，待写实现计划
 - **作者**: brainstorming with user
-- **参考来源**: [cookjohn/cnki-skills](https://github.com/cookjohn/cnki-skills)（Claude Code 版）；Agentara《Skill 101》系列（如何写好 Skill / 并行多任务 / 可自动更新的 Skill）
 
 ## 1. 目标
 
-为 Codex 提供一个**简单易上手**的知网（CNKI 中国知网）技能：让用户在 Codex 里完成论文检索、看详情、高级筛选、查期刊收录、导出引用。仿照原 Claude Code 版 `cnki-skills` 的核心思路（注入 JS 读 DOM / 调知网内部 API，不截图不 OCR），但适配 Codex 的运行时与方法论。
+为 Codex 提供一个**简单易上手**的知网（CNKI 中国知网）技能：让用户在 Codex 里完成论文检索、看详情、高级筛选、查期刊收录、导出引用。核心思路是注入 JS 读 DOM / 调知网内部 API（不截图、不 OCR），适配 Codex 的运行时。
 
 ### 成功标准
 
@@ -33,14 +32,14 @@
 - PDF/CAJ 下载（依赖登录态 + 验证码，最不稳定，留待后续可选扩展）
 - Zotero 推送、`.ris` / `.bib` / `.enw` 文件导出
 - 自动绕过验证码（不可行，也不应做）
-- 并行多任务（功能间虽多为读型低耦合，但共享同一个 Chrome 会话，按《Skill 101》建议**串行更稳**，不强行并行）
+- 并行多任务（功能间虽多为读型低耦合，但共享同一个 Chrome 会话，**串行更稳**，不强行并行）
 
 ## 3. 后端：Codex 自带 chrome 插件
 
 不自行实现浏览器控制，**复用 Codex 已启用的 `chrome` 插件**（`browser-use@openai-bundled` / `chrome@openai-bundled`）。
 
 - 通过 `node_repl` 的 `js` 工具 bootstrap，拿到 Playwright `tab`，操作**用户已登录的真实 Chrome**（自带知网登录态，无需手动带 `--remote-debugging-port` 启动 Chrome）。
-- 每个知网操作 = 一段 `tab.playwright.evaluate(async () => {...})`，注入 JS 读 DOM 或调知网内部 API，返回结构化 JSON。等价于原仓库的 `evaluate_script` 模式。
+- 每个知网操作 = 一段 `tab.playwright.evaluate(async () => {...})`，注入 JS 读 DOM 或调知网内部 API，返回结构化 JSON。
 - SKILL.md 只提供知网领域知识（URL、选择器、提取脚本、API），浏览器控制的 bootstrap 指向 chrome 插件自身的 SKILL.md，不重复实现。
 
 ## 4. 文件布局
@@ -81,7 +80,7 @@
 | 期刊收录/影响因子 | 期刊详情页（新标签，需切 tab） | `{indexing[], impactComposite, impactComprehensive, paperCount, ...}` |
 | 导出 | 结果页批量调 `GetExport` API | GB/T 7714 文本数组 + Markdown 表格 |
 
-### 导出实现要点（复用原仓库关键发现）
+### 导出实现要点
 
 - 结果页 `input.cbItem` 的 `value` == 详情页的 export-id（同一加密 ID）。
 - 可在结果页**批量**调 `POST https://kns.cnki.net/dm8/API/GetExport`，body `displaymode: GBTREFER`（GB/T 7714）、`uniplatform: NZKPT`，无需逐篇进详情页。
@@ -95,9 +94,9 @@
 - **标签管理**：期刊详情在新标签打开，用 chrome 插件的 `browser.user.openTabs()` / `claimTab()` 切换；turn 结束按其约定 `browser.tabs.finalize({keep})`。
 - **节奏**：不要快速连续翻页/导航，避免触发反爬。
 - **语言**：跟随用户语言（中文问→中文答）。
-- **更新机制**：按《Skill 101》第三篇——**不把更新逻辑写进 SKILL.md**。README 给出安装方式与可选的 `SessionStart` hook / 安装器说明；SKILL.md 正文保持干净。
+- **更新机制**：**不把更新逻辑写进 SKILL.md**。README 给出安装方式与可选的 `SessionStart` hook / 安装器说明；SKILL.md 正文保持干净。
 
-## 7. 测试与迭代（遵循《Skill 101》方法论）
+## 7. 测试与迭代
 
 - **先跑通再固化**：实现前，先用 chrome 插件手动在知网跑一遍 检索 → 详情 → 导出，确认当前 URL / 选择器 / `GetExport` API 仍可用（知网会改版），把验证过的选择器写进 `selectors.md`。
 - **eval 用例**（3–5 个触发 prompt，验证 description 触发与路由正确）：
@@ -107,7 +106,7 @@
   4. "《计算机学报》是核心期刊吗，被哪些库收录" → 路由到 `journal.md`
   5. "把前 5 篇导成 GB/T 7714 引用和一个 Markdown 表" → 路由到 `export.md`
 
-## 8. 设计原则对照（来自《Skill 101》）
+## 8. 设计原则对照
 
 - **description 是唯一触发器**：含"何时用 + 干啥 + 不做什么"。
 - **渐进式披露**：SKILL.md <100 行只做索引，操作细节在 `references/`。

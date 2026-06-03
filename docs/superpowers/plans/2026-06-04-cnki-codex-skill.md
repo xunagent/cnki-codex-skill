@@ -23,7 +23,7 @@ Task 1 establishes the live runtime and confirms selectors before any reference 
 
 ### Task 1: Live-verification spike — confirm runtime API + selectors
 
-Goal: drive CNKI once through the chrome plugin, capture the exact navigate/evaluate calls and confirm the source repo's selectors still work today. Output is a scratch notes file the later tasks read from.
+Goal: drive CNKI once through the chrome plugin, capture the exact navigate/evaluate calls and confirm the documented selectors still work today. Output is a scratch notes file the later tasks read from.
 
 **Files:**
 - Create: `~/.codex/skills/cnki/references/_spike-notes.md` (temporary; deleted in Task 10)
@@ -99,7 +99,7 @@ Expected: `{"code":1,"sample":"[1]..."}` (a GB/T 7714 citation string). If `code
 
 - [ ] **Step 5: Record findings**
 
-Write `references/_spike-notes.md` capturing, verbatim: the exact navigate call, the exact evaluate call, any selector that changed vs. the source repo, and the working GetExport params. Later tasks copy from this file.
+Write `references/_spike-notes.md` capturing, verbatim: the exact navigate call, the exact evaluate call, any selector that changed vs. the documented set, and the working GetExport params. Later tasks copy from this file.
 
 - [ ] **Step 6: Commit**
 
@@ -200,7 +200,7 @@ git commit -m "feat(cnki): add SKILL.md entry with routing table"
 **Files:**
 - Create: `/Users/bytedance/CNKI-skill/cnki/references/selectors.md`
 
-- [ ] **Step 1: Write the file** (merge the source repo's verified tables; update any selector the spike found changed)
+- [ ] **Step 1: Write the file** (compile the verified selector tables; update any selector the spike found changed)
 
 ````markdown
 # CNKI verified selectors & API reference
@@ -682,7 +682,7 @@ cp -r cnki ~/.codex/skills/cnki
 重启 Codex 后，自然语言触发即可，例如：“在知网搜深度学习的论文”“《计算机学报》是核心期刊吗”。
 
 ## 更新（可选）
-更新逻辑不写进技能本体。如需自动同步，用 Codex 的 SessionStart hook 调你的安装器/同步命令；手动更新就重新 `cp -r`。详见《Skill 101：可以自动更新的 Skill》的分层原则（CLI 装、Hook 定时机、SKILL.md 只描述能力）。
+更新逻辑不写进技能本体。如需自动同步，用 Codex 的 SessionStart hook 调你的安装器/同步命令；手动更新就重新 `cp -r`。分层原则：CLI 负责安装、Hook 负责更新时机、SKILL.md 只描述能力。
 ````
 
 - [ ] **Step 2: Commit**
