@@ -1,3 +1,7 @@
+> ⚠️ 运行时说明：本文件的 A/C 段（GB/T 7714 通过 `GetExport`）依赖在**页面内执行 `fetch`**，
+> 即依赖 `tab.playwright.evaluate`。codex `openai-bundled/chrome` 插件可能不提供 `evaluate`。
+> B 段（Markdown 表格）是纯数据拼装，**不依赖 evaluate**，始终可用。
+
 # Export — GB/T 7714 citations + Markdown table
 
 Two zero-dependency outputs. No files written, no Zotero.
@@ -5,6 +9,8 @@ Two zero-dependency outputs. No files written, no Zotero.
 ## A. GB/T 7714 citation text (batch, from a results page)
 
 `input.cbItem` value == detail `#export-id`. Call GetExport directly — no need to open detail pages.
+
+若 `evaluate` 不可用：跳过 GetExport，改用 `paper-detail.md` 的 `detail` 题录对象，按 GB/T 7714 期刊文章格式手工拼接：`作者. 题名[J]. 期刊, 年份.`（信息不足时如实标注缺项）。
 
 ```javascript
 async () => {
@@ -39,5 +45,7 @@ Build one row per result: `| {n} | {title} | {authors} | {journal} | {date} | {c
 Escape any `|` inside fields as `\|`.
 
 ## C. Single paper (on a detail page)
+
+若 `evaluate` 不可用：跳过 GetExport，改用 `paper-detail.md` 的 `detail` 题录对象，按 GB/T 7714 期刊文章格式手工拼接：`作者. 题名[J]. 期刊, 年份.`（信息不足时如实标注缺项）。
 
 Use `#export-id` as `filename` with the same GetExport call to get that paper's GB/T 7714 string.
