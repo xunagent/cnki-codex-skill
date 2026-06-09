@@ -4,20 +4,23 @@
 
 ## Tier 1 — 题录入库（必成，已真机验证 HTTP 201）
 
-中文作者拆分：`lastName = 姓（首字）`，`firstName = 名（其余）`。
+中文作者拆分：默认 `lastName = 姓（首字）`，`firstName = 名（其余）`；复姓取两字；英文名或单字用 Zotero 单字段 `name`。
 
 ```js
+const COMPOUND = new Set(["欧阳","司马","上官","夏侯","诸葛","东方","皇甫","尉迟","公孙","慕容","长孙","宇文","司徒","鲜于","令狐","钟离","闾丘","澹台","太史","端木","百里","东郭","南宫","万俟","闻人"]);
 async function saveToZotero(detail, sourceUrl) {
   const creators = (detail.authors || []).map(full => {
     const name = String(full).trim();
-    return { creatorType: "author", lastName: name.slice(0, 1), firstName: name.slice(1) };
+    if (/[A-Za-z]/.test(name) || name.length < 2) return { creatorType: "author", name }; // 英文名/单字
+    const sLen = COMPOUND.has(name.slice(0, 2)) ? 2 : 1;
+    return { creatorType: "author", lastName: name.slice(0, sLen), firstName: name.slice(sLen) };
   });
   const item = {
     itemType: "journalArticle",
     title: detail.title || "",
     creators,
     publicationTitle: detail.journal || "",
-    date: detail.year || detail.pubInfo || "",
+    date: detail.year || (String(detail.pubInfo || "").match(/\d{4}/) || [])[0] || "",
     abstractNote: detail.abstract || "",
     tags: (detail.keywords || []).map(k => ({ tag: k })),
     extra: [
