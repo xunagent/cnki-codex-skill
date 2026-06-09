@@ -62,6 +62,7 @@ Only the old-style interface has source-category checkboxes. Visible `<select>` 
 | Fund | `p.funds` |
 | Classification | `.clc-code` |
 | Journal | `.doc-top a` |
+| Publication info / date | `.head-time` |
 | Online-first flag | `.brief .icon-shoufa` |
 | Export id | `#export-id` (== results `input.cbItem` value) |
 
