@@ -1,6 +1,6 @@
 ---
 name: cnki
-description: Search and extract from CNKI (中国知网) — keyword search, advanced/filtered search (author/journal/date/source category SCI·EI·CSSCI·北大核心·CSCD), paper details (abstract/keywords/fund), journal lookup, journal indexing & impact factors, citation export (GB/T 7714 text + Markdown table), download a paper's PDF/CAJ, and save a paper's record into Zotero. Use when the user wants to find Chinese academic papers, read a paper's abstract/metadata, check whether a journal is core/indexed, export references, download a paper, or ingest a paper into Zotero. Can also download a paper's PDF/CAJ, save its record into Zotero, and read its abstract. Does NOT bypass CAPTCHA.
+description: Search and extract from CNKI (中国知网) — keyword search, advanced/filtered search (author/journal/date/source category SCI·EI·CSSCI·北大核心·CSCD), paper details (abstract/keywords/fund), journal lookup, journal indexing & impact factors, citation export (GB/T 7714 text + Markdown table), download a paper's PDF/CAJ, and save a paper's record into Zotero. Use when the user wants to find Chinese academic papers, read a paper's abstract/metadata, check whether a journal is core/indexed, export references, download a paper, or ingest a paper into Zotero. Does NOT bypass CAPTCHA.
 ---
 
 # CNKI (中国知网) skill
@@ -15,14 +15,18 @@ Operate CNKI through the bundled **`chrome` plugin** against the user's logged-i
 
 ## How to run one CNKI operation
 
-Every operation is: navigate, then evaluate a function that returns structured JSON.
+Each operation navigates, then runs the extraction logic from the relevant reference file. Two execution styles coexist:
+
+- **Locator helpers (no `evaluate`)** — `paper-detail.md`, `download.md`, `zotero.md` define an `async function …(tab, …)` you paste and call directly with the `tab` binding. The codex chrome plugin does **not** support `tab.playwright.evaluate`, so these are the robust path.
+- **Legacy `evaluate` blocks** — `search.md`, `advanced-search.md`, `journal.md`, and `export.md` (sections A/C) still pass a function to `tab.playwright.evaluate(FN)`. Use them only if your runtime exposes `evaluate`; otherwise navigate and read via locators per `selectors.md`.
 
 ```js
 await tab.playwright.goto(URL, { waitUntil: "domcontentloaded" });
-const result = await tab.playwright.evaluate(FN);   // FN is copied from the relevant reference file
+const detail = await readPaperDetail(tab);          // locator helper style
+const result = await tab.playwright.evaluate(FN);   // legacy style, where supported
 ```
 
-The evaluate functions already wait for their own selectors and check for CAPTCHA. If a function returns `{ error: 'captcha' }`, STOP and tell the user:
+If a function returns `{ error: 'captcha' }`, STOP and tell the user:
 > 知网正在显示滑块验证码。请在 Chrome 中手动完成滑块验证，完成后告诉我继续。
 Never attempt to solve the CAPTCHA programmatically. Do not navigate rapidly; pace operations.
 
